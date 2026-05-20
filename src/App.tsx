@@ -26,7 +26,10 @@ import {
   parseMultiInventoryToMaps,
   parseComboMapFromWorkbook,
   processFileReconciliation,
-  cleanValue
+  cleanValue,
+  exportSuccessRowsToExcel,
+  exportIgnoredRowsToExcel,
+  exportNotFoundRowsToExcel
 } from './utils/excel';
 
 export default function App() {
@@ -316,6 +319,60 @@ export default function App() {
     document.body.removeChild(link);
   };
 
+  const handleDownloadSuccessExcel = () => {
+    if (state.successRows.length === 0) return;
+    try {
+      const arrayBuffer = exportSuccessRowsToExcel(state.successRows);
+      const blob = new Blob([arrayBuffer], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Danh_Sach_Dong_Bo_Thanh_Cong_${new Date().toISOString().slice(0,10)}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setErrorMessage(`Lỗi tải xuống danh sách đồng bộ: ${err.message}`);
+    }
+  };
+
+  const handleDownloadIgnoredExcel = () => {
+    if (state.ignoredRows.length === 0) return;
+    try {
+      const arrayBuffer = exportIgnoredRowsToExcel(state.ignoredRows);
+      const blob = new Blob([arrayBuffer], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Danh_Sach_Bo_Qua_${new Date().toISOString().slice(0,10)}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setErrorMessage(`Lỗi tải xuống danh sách bỏ qua: ${err.message}`);
+    }
+  };
+
+  const handleDownloadNotFoundExcel = () => {
+    if (state.notFoundRows.length === 0) return;
+    try {
+      const arrayBuffer = exportNotFoundRowsToExcel(state.notFoundRows);
+      const blob = new Blob([arrayBuffer], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Danh_Sach_Loi_Thieu_Ton_${new Date().toISOString().slice(0,10)}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setErrorMessage(`Lỗi tải xuống danh sách lỗi/thiều tồn: ${err.message}`);
+    }
+  };
+
   const toggleRowExpanded = (id: string) => {
     setExpandedRows(prev => ({
       ...prev,
@@ -380,7 +437,7 @@ export default function App() {
           </div>
           <div>
             <h1 className="text-lg font-bold tracking-tight bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-400 bg-clip-text text-transparent uppercase">
-              CẬP NHẬT TỒN KHO & COMBO SHOPEE
+              TOOLS UPDATE TỒN KHO SHOPEE
             </h1>
             <p className="text-[11px] text-slate-400 font-medium tracking-wide flex items-center">
               <Building className="h-3 w-3 mr-1 text-orange-400" /> Hệ thống tính toán linh hoạt & phân tích đa kho (HN, SG)
@@ -685,7 +742,7 @@ export default function App() {
           </div>
 
           {/* Audit tabs */}
-          <div className="p-4 pt-3 pb-0 flex bg-slate-950 shrink-0 border-b border-slate-800/40">
+          <div className="p-4 pt-3 pb-0 flex flex-col sm:flex-row sm:items-center sm:justify-between bg-slate-950 shrink-0 border-b border-slate-800/40 gap-3">
             <div className="flex space-x-1.5 bg-slate-900/80 border border-slate-800/80 p-1 rounded-xl">
               <button
                 onClick={() => setActiveTab('success')}
@@ -732,6 +789,39 @@ export default function App() {
                 </span>
               </button>
             </div>
+
+            {/* Contextual Export buttons relative to selected tabs */}
+            {(state.successRows.length > 0 || state.ignoredRows.length > 0 || state.notFoundRows.length > 0) && (
+              <div className="pb-3 sm:pb-0">
+                {activeTab === 'success' && state.successRows.length > 0 && (
+                  <button
+                    onClick={handleDownloadSuccessExcel}
+                    className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-bold cursor-pointer transition-all active:scale-[0.98] shadow-sm shadow-emerald-500/5 hover:scale-[1.01]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Tải Danh Sách Đã Đồng Bộ (XLSX)</span>
+                  </button>
+                )}
+                {activeTab === 'ignored' && state.ignoredRows.length > 0 && (
+                  <button
+                    onClick={handleDownloadIgnoredExcel}
+                    className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-amber-500/20 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 text-xs font-bold cursor-pointer transition-all active:scale-[0.98] shadow-sm shadow-amber-500/5 hover:scale-[1.01]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Tải Danh Sách Bỏ Qua (XLSX)</span>
+                  </button>
+                )}
+                {activeTab === 'notFound' && state.notFoundRows.length > 0 && (
+                  <button
+                    onClick={handleDownloadNotFoundExcel}
+                    className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-rose-500/20 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold cursor-pointer transition-all active:scale-[0.98] shadow-sm shadow-rose-500/5 hover:scale-[1.01]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Tải Danh Sách Lỗi/Thiếu Tồn (XLSX)</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Main Table Segment */}

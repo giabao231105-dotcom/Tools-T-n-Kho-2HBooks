@@ -3,7 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
+    <title>Tools Update Tồn Kho Shopee</title>
+    <script id="override-mitigation">
+      // Mitigate "Cannot redefine property: ethereum"
+      (function() {
+        try {
+          var ethVal = window.ethereum;
+          Object.defineProperty(window, 'ethereum', {
+            get: function() { return ethVal; },
+            set: function(val) { ethVal = val; },
+            configurable: true,
+            enumerable: true
+          });
+        } catch (e) {
+          console.warn('Mitigation for window.ethereum failed:', e);
+        }
+
+        // Mitigate "Cannot set property fetch of #<Window> which has only a getter"
+        try {
+          var currentFetch = window.fetch;
+          Object.defineProperty(window, 'fetch', {
+            get: function() { return currentFetch; },
+            set: function(val) { currentFetch = val; },
+            configurable: true,
+            enumerable: true
+          });
+        } catch (e) {
+          console.warn('Mitigation for window.fetch failed:', e);
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

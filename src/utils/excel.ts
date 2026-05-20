@@ -433,3 +433,78 @@ export function processFileReconciliation(state: AppState): {
     notFoundRows
   };
 }
+
+export function exportSuccessRowsToExcel(rows: SuccessRow[]): Uint8Array {
+  const data = rows.map((row) => ({
+    'Tên Sản Phẩm (Đã Khớp)': row.name,
+    'Phân loại': row.typeLabel,
+    'Mã SKU / Liên Kết': row.sku,
+    'Tồn HN (Cũ)': row.oldHn,
+    'Tồn HN (Mới)': row.newHn,
+    'Tồn SG (Cũ)': row.oldHcm,
+    'Tồn SG (Mới)': row.newHcm,
+    'Chi tiết tính toán': row.componentsDetails || ''
+  }));
+  const worksheet = XLSX.utils.json_to_sheet(data);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, 'Đồng bộ thành công');
+  
+  worksheet['!cols'] = [
+    { wch: 40 }, // Tên Sản Phẩm
+    { wch: 12 }, // Phân loại
+    { wch: 20 }, // Mã SKU
+    { wch: 12 }, // Tồn HN cũ
+    { wch: 12 }, // Tồn HN mới
+    { wch: 12 }, // Tồn SG cũ
+    { wch: 12 }, // Tồn SG mới
+    { wch: 50 }, // Chi tiết tính toán
+  ];
+
+  return XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+}
+
+export function exportIgnoredRowsToExcel(rows: IgnoredRow[]): Uint8Array {
+  const data = rows.map((row) => ({
+    'Tên Sản Phẩm (Bỏ Qua)': row.name,
+    'Tồn HN (Giữ Nguyên)': row.oldHn,
+    'Tồn SG (Giữ Nguyên)': row.oldHcm,
+    'Lý do bỏ qua / Quy tắc': row.reason || 'Chưa có quy tắc combo'
+  }));
+  const worksheet = XLSX.utils.json_to_sheet(data);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, 'Sản phẩm bỏ qua');
+
+  worksheet['!cols'] = [
+    { wch: 45 }, // Tên Sản Phẩm
+    { wch: 20 }, // Tồn HN cũ
+    { wch: 20 }, // Tồn SG cũ
+    { wch: 40 }, // Lý do
+  ];
+
+  return XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+}
+
+export function exportNotFoundRowsToExcel(rows: NotFoundRow[]): Uint8Array {
+  const data = rows.map((row) => ({
+    'Tên Sản Phẩm': row.name,
+    'Phân loại': row.typeLabel,
+    'Mã SKU / Mã lỗi': row.sku,
+    'Tồn HN (Giữ nguyên)': row.oldHn,
+    'Tồn SG (Giữ nguyên)': row.oldHcm,
+    'Cảnh báo Lỗi chi tiết': row.warning
+  }));
+  const worksheet = XLSX.utils.json_to_sheet(data);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, 'Lỗi & Thiếu Tồn');
+
+  worksheet['!cols'] = [
+    { wch: 40 }, // Tên Sản Phẩm
+    { wch: 12 }, // Phân loại
+    { wch: 20 }, // Mã SKU
+    { wch: 20 }, // Tồn HN cũ
+    { wch: 20 }, // Tồn SG cũ
+    { wch: 50 }, // Cảnh báo
+  ];
+
+  return XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+}
