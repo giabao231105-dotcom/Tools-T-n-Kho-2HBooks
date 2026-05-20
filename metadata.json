@@ -1,0 +1,8 @@
+{
+  "name": "Cập Nhật Tồn Kho Shopee",
+  "description": "Hệ Thống Cập Nhật Tồn Kho Shopee - Tối ưu hóa vận hành TMDT",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
